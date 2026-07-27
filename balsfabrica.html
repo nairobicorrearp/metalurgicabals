@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Entregas - Metalúrgica Bals</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #000; color: #fff; min-height: 100vh; padding: 20px; }
+        .container { max-width: 700px; margin: 0 auto; }
+        .cabecalho {
+            background: #ff7a00; color: #000; padding: 18px; border-radius: 8px;
+            text-align: center; font-size: 22px; font-weight: bold; margin-bottom: 25px;
+        }
+        .filtro { margin-bottom: 15px; }
+        .filtro input {
+            width: 100%; padding: 10px; border-radius: 6px; border: none;
+            background: #222; color: #fff; font-size: 15px;
+        }
+        .item-entrega {
+            background: #111; padding: 15px; border-radius: 8px; border: 1px solid #333; margin-bottom: 12px;
+        }
+        .linha { margin-bottom: 6px; }
+        .rotulo { color: #ff7a00; font-weight: bold; }
+        .img-comprovante { max-width: 100%; border-radius: 6px; margin-top: 8px; }
+        .vazio { text-align: center; color: #777; padding: 30px; }
+        button.excluir {
+            padding: 6px 12px; background: #ff3333; color: #fff; border: none;
+            border-radius: 4px; margin-top: 8px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="cabecalho">🏭 CONTROLE DE ENTREGAS - METALÚRGICA BALS</div>
+
+    <div class="filtro">
+        <input type="text" id="busca" placeholder="🔍 Buscar por NFe ou local..." oninput="atualizarLista()">
+    </div>
+
+    <div id="lista"></div>
+</div>
+
+<script>
+function carregarDados() {
+    return JSON.parse(localStorage.getItem('listaEntregasBals')) || [];
+}
+
+function atualizarLista() {
+    const busca = document.getElementById('busca').value.toLowerCase();
+    const lista = document.getElementById('lista');
+    const entregas = carregarDados().filter(e => 
+        e.nfe.toLowerCase().includes(busca) || e.local.toLowerCase().includes(busca)
+    );
+
+    lista.innerHTML = '';
+    if (entregas.length === 0) {
+        lista.innerHTML = `<div class="vazio">Nenhuma entrega registrada ou encontrada.</div>`;
+        return;
+    }
+
+    entregas.forEach(e => {
+        const imagemHtml = e.imagem ? `<img src="${e.imagem}" class="img-comprovante" alt="Comprovante">` : `<div style="color:#777; margin-top:8px;">Sem imagem enviada</div>`;
+        lista.innerHTML += `
+        <div class="item-entrega">
+            <div class="linha"><span class="rotulo">NFe:</span> ${e.nfe}</div>
+            <div class="linha"><span class="rotulo">Data:</span> ${e.data}</div>
+            <div class="linha"><span class="rotulo">Local:</span> ${e.local}</div>
+            <div class="linha"><span class="rotulo">Status:</span> ${e.status}</div>
+            <div class="linha"><span class="rotulo">Obs:</span> ${e.obs}</div>
+            ${imagemHtml}
+            <button class="excluir" onclick="excluir(${e.id})">🗑️ Excluir</button>
+        </div>`;
+    });
+}
+
+function excluir(id) {
+    if (confirm('Excluir este registro?')) {
+        let entregas = carregarDados().filter(e => e.id !== id);
+        localStorage.setItem('listaEntregasBals', JSON.stringify(entregas));
+        atualizarLista();
+    }
+}
+
+setInterval(atualizarLista, 5000);
+atualizarLista();
+</script>
+</body>
+</html>

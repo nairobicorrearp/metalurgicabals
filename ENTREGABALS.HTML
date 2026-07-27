@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Entregas - Metalúrgica Bals</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #000; color: #fff; min-height: 100vh; padding: 20px; }
+        .container { max-width: 550px; margin: 0 auto; }
+        .cabecalho {
+            background: #ff7a00; color: #000; padding: 18px; border-radius: 8px;
+            text-align: center; font-size: 22px; font-weight: bold; margin-bottom: 25px;
+        }
+        .formulario {
+            background: #111; padding: 20px; border-radius: 8px; border: 1px solid #333; margin-bottom: 20px;
+        }
+        .campo { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; color: #ff7a00; font-weight: bold; }
+        input, select, textarea {
+            width: 100%; padding: 10px; border-radius: 6px; border: none;
+            background: #222; color: #fff; font-size: 15px;
+        }
+        input[type="file"] { padding: 8px; cursor: pointer; }
+        button {
+            width: 100%; padding: 12px; background: #ff7a00; color: #000;
+            border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        button:hover { background: #ff9500; }
+        .aviso { margin-top: 15px; text-align: center; color: #0f0; font-size: 14px; display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="cabecalho">🏭 METALÚRGICA BALS - REGISTRO</div>
+
+    <div class="formulario">
+        <div class="campo">
+            <label>Número da NFe:</label>
+            <input type="text" id="nfe" placeholder="Ex: 12345" required>
+        </div>
+        <div class="campo">
+            <label>Data da Entrega:</label>
+            <input type="date" id="data" required>
+        </div>
+        <div class="campo">
+            <label>Local / Cliente:</label>
+            <input type="text" id="local" placeholder="Nome do cliente ou endereço" required>
+        </div>
+        <div class="campo">
+            <label>Status da Entrega:</label>
+            <select id="status">
+                <option value="Entregue ✅">Entregue ✅</option>
+                <option value="Aguardando 🕒">Aguardando 🕒</option>
+                <option value="Devolvido ❌">Devolvido ❌</option>
+                <option value="Parcial ⚠️">Entrega Parcial ⚠️</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label>Foto / Comprovante:</label>
+            <input type="file" id="imagem" accept="image/*">
+        </div>
+        <div class="campo">
+            <label>Observações:</label>
+            <textarea id="obs" rows="3" placeholder="Informações adicionais..."></textarea>
+        </div>
+        <button onclick="salvarEntrega()">📤 Enviar Registro</button>
+        <div class="aviso" id="mensagemSucesso">✅ Registro enviado com sucesso!</div>
+    </div>
+</div>
+
+<script>
+function salvarEntrega() {
+    const nfe = document.getElementById('nfe').value.trim();
+    const data = document.getElementById('data').value;
+    const local = document.getElementById('local').value.trim();
+    const status = document.getElementById('status').value;
+    const imagemInput = document.getElementById('imagem');
+    const obs = document.getElementById('obs').value.trim() || 'Sem observações';
+
+    if (!nfe || !data || !local) {
+        alert('Preencha os campos obrigatórios!');
+        return;
+    }
+
+    function salvarDados(imagemBase64 = '') {
+        const entrega = {
+            id: Date.now(),
+            nfe: nfe,
+            data: new Date(data).toLocaleDateString('pt-BR'),
+            local: local,
+            status: status,
+            imagem: imagemBase64,
+            obs: obs
+        };
+
+        let entregas = JSON.parse(localStorage.getItem('listaEntregasBals')) || [];
+        entregas.unshift(entrega);
+        localStorage.setItem('listaEntregasBals', JSON.stringify(entregas));
+
+        document.getElementById('mensagemSucesso').style.display = 'block';
+        setTimeout(() => {
+            document.getElementById('mensagemSucesso').style.display = 'none';
+            document.getElementById('nfe').value = '';
+            document.getElementById('local').value = '';
+            document.getElementById('imagem').value = '';
+            document.getElementById('obs').value = '';
+        }, 2000);
+    }
+
+    if (imagemInput.files[0]) {
+        const leitor = new FileReader();
+        leitor.onload = e => salvarDados(e.target.result);
+        leitor.readAsDataURL(imagemInput.files[0]);
+    } else {
+        salvarDados();
+    }
+}
+</script>
+</body>
+</html>
